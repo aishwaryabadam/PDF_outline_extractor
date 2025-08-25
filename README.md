@@ -1,103 +1,203 @@
-PDF Outline Extractor for Adobe India Hackathon - Round 1A
+# 📄 PDF Outline Extractor
 
-Overview
+A powerful Python tool that automatically extracts hierarchical outlines from PDF documents using intelligent pattern recognition and structural analysis. Supports multiple languages including English, Japanese, Chinese, Korean, Hindi, and Tamil.
 
-This project addresses the Adobe India Hackathon Round 1A challenge by extracting structured outlines (title, H1, H2, H3 headings with page numbers) from diverse PDFs, including scanned, highly unstructured, and edge cases. It outputs JSON files, runs offline on a CPU (8 CPUs, 16GB RAM, AMD64), stays within 200MB, and processes 50 pages in ≤10s, with multilingual support for bonus points.
+## ✨ Features
 
-🛠 Features
-🧠 Automatic heading detection based on patterns, position, and formatting
+- **🌐 Multilingual Support**: Recognizes heading patterns in multiple languages and scripts
+- **🧠 Intelligent Pattern Recognition**: Advanced regex patterns identify headings at different levels
+- **🔍 Smart Filtering**: Automatically filters out headers, footers, and repetitive elements
+- **📊 Hierarchical Output**: Generates perfectly structured JSON outlines with proper nesting
+- **⚡ High Performance**: Uses PyMuPDF for efficient PDF parsing and ujson for fast JSON operations
+- **🎯 Precision Extraction**: Accurately identifies document structure and content hierarchy
 
-🔢 Supports multiple heading levels (H1, H2, H3, H4)
+## 🚀 Quick Start
 
-🧹 Filters out headers, footers, timestamps, page numbers, and other structural noise
+### Installation
 
-🌐 Multilingual support:
+```bash
+pip install -r requirements.txt
+```
 
-✅ English
+### Usage
 
-✅ Japanese (Kanji, Hiragana, Katakana)
+#### Basic Usage
+```python
+from extract_outline import PDFOutlineExtractor
 
-✅ Chinese (Simplified and Traditional)
+# Initialize extractor
+extractor = PDFOutlineExtractor()
 
-✅ Korean (Hangul)
+# Extract outline from PDF
+outline = extractor.extract_outline("document.pdf")
 
-✅ Hindi and other Devanagari scripts
+# Automatic JSON output in /app/output/ directory
+```
 
-✅ Tamil
+#### Batch Processing
+```bash
+# Place PDFs in input directory and run
+python extract_outline.py
+```
 
-⚙️ Fully containerized with Docker for easy execution
+## 📋 Supported Heading Patterns
 
-📤 Outputs results as a structured JSON outline
+### English & Numeric Formats
+- `1. Chapter Title` → H2
+- `1.1 Section Title` → H3
+- `1.1.1 Subsection Title` → H4
+- `Chapter I: Introduction` → H2
+- `INTRODUCTION` → H2
 
-📂 Project Structure
-graphql
-Copy
-Edit
-.
-├── Dockerfile             # Docker setup to containerize the app
-├── extract_outline.py     # Main script to extract outlines from PDFs
-├── requirements.txt       # Python dependencies
-├── input/                 # Folder to place PDF files for processing
-└── output/                # Folder where output JSON files will be saved
-🐳 Running with Docker
-1. 🏗️ Build the Docker image
-bash
-Copy
-Edit
-docker build -t pdf-outline-extractor .
-2. 📥 Place your PDFs
-Put your PDF files into a local input/ folder.
+### International Language Support
+- **Japanese**: `第1章 タイトル`, Kanji, Hiragana, Katakana patterns
+- **Chinese**: `第一节 标题`, Simplified and Traditional characters
+- **Korean**: Complete Hangul script recognition
+- **Hindi**: Full Devanagari script support
+- **Tamil**: Native Tamil script patterns
 
-3. 🚀 Run the container
-bash
-Copy
-Edit
-docker run --rm \
-  -v $(pwd)/input:/app/input \
-  -v $(pwd)/output:/app/output \
-  pdf-outline-extractor
-Input PDFs go in the input/ folder
+## 📊 Output Structure
 
-JSON output will be saved in the output/ folder
-
-🧪 Example Output
-json
-Copy
-Edit
+```json
 {
-  "title": "Sample Document",
+  "title": "Document Title",
   "children": [
     {
       "level": "H2",
-      "text": "1. Introduction",
+      "text": "Chapter 1: Introduction",
       "page": 1,
       "children": [
         {
-          "level": "H3",
-          "text": "1.1 Purpose",
-          "page": 1
+          "level": "H3", 
+          "text": "1.1 Overview",
+          "page": 2,
+          "children": [
+            {
+              "level": "H4",
+              "text": "1.1.1 Background", 
+              "page": 3
+            }
+          ]
         }
       ]
     }
   ]
 }
-📦 Python Dependencies
-From requirements.txt:
+```
 
-graphql
-Copy
-Edit
-pymupdf    # For parsing PDF content
-ujson      # For fast JSON serialization
-Install manually using:
+## 🔧 Advanced Configuration
 
-bash
-Copy
-Edit
-pip install -r requirements.txt
-📑 Notes
-Designed to handle diverse documents with mixed scripts
+### Custom Pattern Recognition
+```python
+# Add your specific heading patterns
+self.patterns = [
+    (r"^Custom\s+Pattern\s+\d+.*", "H2"),
+    (r"^Special\s+Format.*", "H3"),
+    # Existing patterns...
+]
+```
 
-Accurate and noise-free outline generation
+### Smart Filtering Control
+```python
+# Customize what gets filtered
+self.exclusion_patterns = [
+    r"^Company\s+Confidential$",
+    r"^Internal\s+Document.*",
+    # Default filters...
+]
+```
 
-Can be extended with more language rules or custom heading patterns
+## 🏗️ How It Works
+
+### 1. **Document Intelligence**
+- Analyzes complete document structure
+- Identifies and maps repetitive elements
+- Categorizes content by page position
+
+### 2. **Pattern Matching Engine** 
+- Applies sophisticated multilingual regex patterns
+- Evaluates font characteristics and formatting
+- Maintains content quality through smart filtering
+
+### 3. **Hierarchy Construction**
+- Builds nested structure with proper relationships
+- Tracks precise page locations
+- Ensures logical heading flow
+
+### 4. **Output Optimization**
+- Generates clean, structured JSON
+- Preserves international character encoding
+- Provides ready-to-use hierarchical data
+
+## 📦 Dependencies
+
+```txt
+pymupdf  # High-performance PDF processing
+ujson    # Ultra-fast JSON operations
+```
+
+## 🎯 Use Cases
+
+- **Document Analysis**: Extract structure from research papers, reports, manuals
+- **Content Management**: Organize large document collections
+- **Navigation Systems**: Build interactive table of contents
+- **Data Processing**: Convert PDF structure to structured data
+- **Automation**: Integrate with document processing pipelines
+
+## 📁 Project Structure
+
+```
+pdf-outline-extractor/
+├── extract_outline.py      # Core extraction engine
+├── requirements.txt        # Dependencies
+├── input/                 # Source PDFs
+└── output/               # Generated JSON outlines
+```
+
+## 🌟 Key Advantages
+
+- **Zero Configuration**: Works out-of-the-box with intelligent defaults
+- **Production Ready**: Handles complex real-world documents
+- **Scalable**: Processes single files or entire directories
+- **International**: Native support for major world languages
+- **Extensible**: Easy to add custom patterns and filters
+
+## 📈 Performance Highlights
+
+- Processes documents of any size efficiently
+- Memory-optimized streaming extraction
+- Fast batch processing capabilities
+- Reliable structure recognition
+
+## 🚀 Getting Started
+
+1. **Install dependencies**: `pip install -r requirements.txt`
+2. **Place PDFs** in the input directory
+3. **Run extraction**: `python extract_outline.py`  
+4. **Access results** in JSON format from output directory
+
+## 🛠️ Integration Example
+
+```python
+import ujson
+from extract_outline import PDFOutlineExtractor
+
+def process_document(pdf_path):
+    extractor = PDFOutlineExtractor()
+    outline = extractor.extract_outline(pdf_path)
+    
+    # Use the structured outline data
+    return outline
+
+# Process multiple documents
+documents = ["doc1.pdf", "doc2.pdf", "doc3.pdf"]
+outlines = [process_document(doc) for doc in documents]
+```
+
+## 📄 License
+
+Open source - free to use and modify for any purpose.
+
+---
+
+**Ready to extract perfect outlines from your PDFs!** 🎉
